@@ -272,8 +272,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         if (gamepad1.right_bumper) {
             // Spin up the launcher and run the windmill servo at the same time
             launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-            windmillServo.setPower(1);
-            intakePower += 0.05;
+            windmillServo.setPower(-1);
+            intakePower += 0.1;
         } else {
             launcher.setVelocity(0);
             windmillServo.setPower(0);

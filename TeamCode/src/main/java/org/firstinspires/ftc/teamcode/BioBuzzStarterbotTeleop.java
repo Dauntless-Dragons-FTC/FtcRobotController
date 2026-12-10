@@ -75,12 +75,13 @@ public class BioBuzzStarterbotTeleop extends OpMode {
      * enough to make a successful throw.
      */
     public final int LAUNCHER_TARGET_VELOCITY = 370;
-    public final int LAUNCHER_MIN_VELOCITY = 10; // about 1000 RPM
+    public final int LAUNCHER_MIN_VELOCITY = 10;
 
     /*
      * These two variables store the power we need to apply to the motors. In other cases, we may
      * choose to declare these variables inside the arcadeDrive() function, instead we declare them
      * here so that we can access them in our main loop for telemetry.
+     * This is a test!
      */
     double leftPower;
     double rightPower;

@@ -1,24 +1,22 @@
-
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @Autonomous(name = "BioBuzz Simple Autonomous", group = "StarterBot")
 public class StarterBotAuto extends LinearOpMode {
+
+    // Tune these on the field
+    private static final double STRAFE_POWER = 0.5;
+    private static final long STRAFE_TIME_MS = 300;
+    private static final double FORWARD_POWER = 0.4;
+    private static final long FORWARD_TIME_MS = 200;
 
     private DcMotor leftFrontDrive;
     private DcMotor rightFrontDrive;
     private DcMotor leftBackDrive;
     private DcMotor rightBackDrive;
-
-    private DcMotorEx launcher;
-    private CRServo windmillServo;
 
     @Override
     public void runOpMode() {
@@ -28,10 +26,6 @@ public class StarterBotAuto extends LinearOpMode {
         rightFrontDrive = hardwareMap.get(DcMotor.class, "right_front_drive");
         leftBackDrive = hardwareMap.get(DcMotor.class, "left_back_drive");
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
-
-        // Initialize launcher and windmill
-        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
 
         // Set motor directions
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -45,62 +39,40 @@ public class StarterBotAuto extends LinearOpMode {
         leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // Configure launcher
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launcher.setPIDFCoefficients(
-                DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(40, 0, 0, 12.5)
-        );
-
-        // Match the TeleOp windmill direction
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
-
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
         waitForStart();
 
-        if (opModeIsActive()) {
+        // STEP 1: Strafe left a little
+        // Order: left front, right front, left back, right back
+        move(-STRAFE_POWER, STRAFE_POWER, STRAFE_POWER, -STRAFE_POWER, STRAFE_TIME_MS);
 
-            try {
-                // STEP 1: Drive forward for 0.5 seconds
-                leftFrontDrive.setPower(0.4);
-                rightFrontDrive.setPower(0.4);
-                leftBackDrive.setPower(0.4);
-                rightBackDrive.setPower(0.4);
+        // STEP 2: Drive forward
+        move(FORWARD_POWER, FORWARD_POWER, FORWARD_POWER, FORWARD_POWER, FORWARD_TIME_MS);
 
-                sleep(500);
+        telemetry.addData("Status", "Done");
+        telemetry.update();
+    }
 
-                // Stop drivetrain
-                leftFrontDrive.setPower(0);
-                rightFrontDrive.setPower(0);
-                leftBackDrive.setPower(0);
-                rightBackDrive.setPower(0);
-
-                // STEP 2: Turn on launcher
-                launcher.setVelocity(1250);
-
-                // STEP 3: Turn on windmill
-                windmillServo.setPower(-1);
-
-                telemetry.addData("Status", "Launcher and windmill running");
-                telemetry.update();
-
-                // Keep running until autonomous ends
-                while (opModeIsActive()) {
-                    idle();
-                }
-
-            } finally {
-                // Stop everything
-                leftFrontDrive.setPower(0);
-                rightFrontDrive.setPower(0);
-                leftBackDrive.setPower(0);
-                rightBackDrive.setPower(0);
-
-                launcher.setVelocity(0);
-                windmillServo.setPower(0);
-            }
+    // Run the motors for a set time, stop, then pause so the robot settles
+    private void move(double leftFront, double rightFront,
+                      double leftBack, double rightBack, long timeMs) {
+        if (!opModeIsActive()) {
+            return;
         }
+
+        setDrivePower(leftFront, rightFront, leftBack, rightBack);
+        sleep(timeMs);
+        setDrivePower(0, 0, 0, 0);
+        sleep(345);
+    }
+
+    private void setDrivePower(double leftFront, double rightFront,
+                               double leftBack, double rightBack) {
+        leftFrontDrive.setPower(leftFront);
+        rightFrontDrive.setPower(rightFront);
+        leftBackDrive.setPower(leftBack);
+        rightBackDrive.setPower(rightBack);
     }
 }

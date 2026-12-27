@@ -7,15 +7,17 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 @TeleOp(name = "Simple Motor", group = "Practice")
 public class SimpleMotor extends LinearOpMode {
 
+    static final double MAX_POWER = 2000.0 / 6000.0;  // lower or raise to tune speed
+
     @Override
     public void runOpMode() {
         DcMotor motor = hardwareMap.get(DcMotor.class, "motor");
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         waitForStart();
 
         while (opModeIsActive()) {
-            // Up on the stick reads negative, so flip it
-            double power = -gamepad1.left_stick_y;
+            double power = -gamepad1.left_stick_y * MAX_POWER;
             motor.setPower(power);
 
             telemetry.addData("Motor power", power);
